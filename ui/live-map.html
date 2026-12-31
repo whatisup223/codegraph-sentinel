@@ -3288,7 +3288,36 @@
   });
 
   document.getElementById("btnReindex").addEventListener("click", () => callHostTool("reindex"));
-  document.getElementById("btnReset").addEventListener("click", () => callHostTool("reset"));
+  document.getElementById("btnReset").addEventListener("click", () => {
+    clearActiveOp();
+    gitChangesActive = false;
+    document.getElementById("btnGitChanges")?.classList.remove("accent");
+    selectedId = null;
+    hoveredId = null;
+    pinnedRelId = null;
+    filterText = "";
+    const filterEl = document.getElementById("filterInput");
+    if (filterEl) filterEl.value = "";
+    kindFilter = "";
+    const ks = document.getElementById("kindSelect");
+    if (ks) ks.value = "";
+    const ek = document.getElementById("expKind");
+    if (ek) ek.value = "";
+    activityTrail = [];
+    renderLiveTimeline();
+    camTarget = null;
+    draggingNode = null;
+    isPanning = false;
+    document.getElementById("canvasWrap")?.classList.remove("with-inspector");
+    nodePos.clear();
+    pendingAutoFit = true;
+    callHostTool("reset");
+    requestAnimationFrame(() => {
+      resize();
+      seedPositions(nodes);
+      fitView();
+    });
+  });
 
   // Language Dropdown toggle & click-outside close
   document.getElementById("langDdBtn").addEventListener("click", (e) => {

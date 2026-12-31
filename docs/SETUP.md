@@ -1,86 +1,123 @@
-# Setup Guide
+# Integration & Setup Guide
 
-CodeGraph Sentinel runs locally over MCP (`stdio`) and ships both an **Antigravity Plugin** bundle (`dist-plugin/`) and a **VS Code / Antigravity IDE extension** (`vscode-extension/`).
+## 1. Build Artifacts
 
-## 1. Build the Bundle
+CodeGraph Sentinel produces two build targets:
 
 ```bash
 npm install
-npm run build
-npm run bundle
-npm test
+npm run typecheck
+npm run build     # emits dist/ (used by local dev and vscode-extension/)
+npm run bundle    # emits dist-plugin/ (self-contained runtime bundle)
+npm test          # runs end-to-end integration assertions
 ```
 
-## 2. Automatic Setup (Recommended)
+## 2. Automated MCP Registration
+
+Run the setup script to register `dist-plugin/dist/server.js` into all detected MCP clients. Existing files are backed up to `<file>.cg-backup` before modification.
 
 ```bash
 npm run setup
 ```
 
-This registers the MCP server automatically (backing up existing configs to `*.cg-backup`) in:
-- **Kilo Code** — `~/.config/kilo/kilo.jsonc`
-- **OpenCode** — `~/.config/opencode/opencode.json`
-- **Claude Code** — `~/.claude.json`
-- **Cursor** — `~/.cursor/mcp.json` (pass `--all` to create missing config directories)
-- **Windsurf** — `~/.codeium/windsurf/mcp_config.json` (pass `--all` to create missing config directories)
+To also initialize config directories for clients not currently detected on disk:
 
-## 3. Manual Per-Editor Configuration
+```bash
+node scripts/setup-clients.mjs --all
+```
 
-Replace `<PATH_TO_REPO>` with the full path to your cloned `codegraph-sentinel` directory.
+## 3. Manual Configuration by Client
 
-### Google Antigravity (App / CLI / IDE)
+Replace `<REPO_ROOT>` with the absolute path to the repository.
+
+### Google Antigravity (Plugin)
 
 ```bash
 agy plugin validate --strict ./dist-plugin
 agy plugin install ./dist-plugin
 ```
 
-### Antigravity IDE / VS Code Embedded Sidebar Extension
+Components bundled inside `dist-plugin/`:
+- `plugin.json` — manifest
+- `mcp_config.json` — local stdio MCP server (`cg`)
+- `hooks.json` + `scripts/hook-runner.mjs` — `PreToolUse`, `PostToolUse`, `Stop` handlers
+- `skills/codegraph-workflow/SKILL.md` — structured agent protocol
+- `ui/live-map.html` — MCP App HTML resource
 
-Copy `vscode-extension/` into your extensions directory:
-- **Antigravity IDE:** `~/.antigravity-ide/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
-- **VS Code:** `~/.vscode/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
+### Antigravity IDE / VS Code (Embedded Extension)
 
-Then run `Developer: Reload Window`. Optionally set `codegraphSentinel.corePath` in settings if the repository lives in a custom path.
+Copy `vscode-extension/` to:
+- Antigravity IDE: `~/.antigravity-ide/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
+- VS Code: `~/.vscode/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
 
-### Kilo Code (`~/.config/kilo/kilo.jsonc`) & OpenCode (`~/.config/opencode/opencode.json`)
+Execute `Developer: Reload Window`. The extension locates the compiled engine automatically across `codegraphSentinel.corePath`, `<ext>/core`, `~/.gemini/config/plugins/codegraph-sentinel`, `~/Desktop/codegraph-sentinel`, and `~/codegraph-sentinel`.
+
+### Kilo Code & OpenCode
+
+- Kilo Code: `~/.config/kilo/kilo.jsonc`
+- OpenCode: `~/.config/opencode/opencode.json`
 
 ```json
 {
   "mcp": {
     "codegraph": {
       "type": "local",
-      "command": ["node", "<PATH_TO_REPO>/dist-plugin/dist/server.js"],
+      "command": ["node", "<REPO_ROOT>/dist-plugin/dist/server.js"],
       "enabled": true
     }
   }
 }
 ```
 
-### Claude Code (`~/.claude.json`), Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+### Claude Code, Cursor, Windsurf
+
+- Claude Code: `~/.claude.json`
+- Cursor: `~/.cursor/mcp.json`
+- Windsurf: `~/.codeium/windsurf/mcp_config.json`
 
 ```json
 {
   "mcpServers": {
     "codegraph": {
       "command": "node",
-      "args": ["<PATH_TO_REPO>/dist-plugin/dist/server.js"]
+      "args": ["<REPO_ROOT>/dist-plugin/dist/server.js"]
     }
   }
 }
 ```
 
-## 4. Built-in AI Chat Configuration
+## 4. Environment Variables
 
-Open **Settings → AI Provider** inside the CodeGraph Sentinel UI:
-- **Editor Model (Native)** — queries `vscode.lm.selectChatModels()` when supported by the host editor (no API key needed).
-- **Ollama (Local Free)** — `http://localhost:11434/v1` (e.g., `qwen2.5-coder:7b`).
-- **Google Gemini / OpenRouter / OpenAI / Custom** — any OpenAI-compatible `/chat/completions` endpoint. Live models are fetched automatically via `/models`.
+| Variable | Default | Purpose |
+|---|---|---|
+| `CODEGRAPH_WORKSPACE` | `process.cwd()` | Default workspace root for the MCP server and hooks |
+| `CODEGRAPH_DATA_DIR` | `<workspace>/.codegraph` | Optional override for SQLite storage directory |
 
-## 5. Standalone Viewer
+## 5. Standalone HTTP/SSE Viewer
 
 ```bash
-node dist-plugin/dist/cli.js /path/to/your/project
+node dist-plugin/dist/cli.js /path/to/repository --port 4177
 ```
 
-Opens at `http://127.0.0.1:4177` and watches both file changes and SQLite MCP/hook events in real time via SSE.
+Flags:
+- `--port <number>` — starting port (increments up to `+15` if already in use; default `4177`)
+- `--no-open` — do not launch the system browser automatically
+
+### HTTP API Endpoints
+
+| Method & Path | Purpose |
+|---|---|
+| `GET /api/health` | Liveness status, active workspace path, bound port |
+| `GET /api/snapshot?mode=architecture\|focus\|full&maxNodes=N&kind=K` | Graph nodes, edges, kind counts, stats, and recent events |
+| `GET /api/events` | Server-Sent Events stream triggered by `fs.watch` and SQLite WAL updates |
+| `GET /api/trace?id=<symbolId>` | Neighbors, impact radius, table `READ`/`WRITE`, and `dynamic_refs` |
+| `GET /api/flow?id=<symbolId>` | 3-hop upstream/downstream flow traversal |
+| `GET /api/detect-changes` | `git status --porcelain` symbols, upstream impact, and scoped syntax checks |
+| `GET /api/health-report` | Circular dependencies, unreferenced symbols, hot files, dynamic reference count |
+| `POST /api/action` | `{ action: "reindex" \| "reset" \| "inspect_file" \| "switch_workspace" }` |
+| `POST /api/run-action` | `{ op: "trace" \| "impact" \| "similar" \| "fixes" \| "slice" \| "verify", symbol }` |
+| `POST /api/query` | Read-only SQL console (`SELECT`, `WITH`, `PRAGMA`, `EXPLAIN` only) |
+| `POST /api/explain` | Cached explanation lookup and compact prompt builder |
+| `POST /api/ai-chat` | Direct OpenAI-compatible `/chat/completions` proxy |
+| `POST /api/models` | Live model discovery via `<baseUrl>/models` |
+| `GET` / `POST /api/settings` | Persistent UI and provider settings (`<dbDir>/settings.json`) |
