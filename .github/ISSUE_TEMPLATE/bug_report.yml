@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a parsing inaccuracy, UI issue, or crash in CodeGraph Sentinel
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of what happened and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS, Node.js version, PHP/Python version (if applicable), Editor/Agent"
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Target Language
+      placeholder: "PHP, JavaScript, TypeScript, Python, Go, ..."
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction
+      description: Short code snippet or steps to reproduce the issue.
+    validations:
+      required: true
