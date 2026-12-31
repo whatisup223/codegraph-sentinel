@@ -1,0 +1,66 @@
+{
+  "name": "codegraph-sentinel",
+  "displayName": "CodeGraph Sentinel",
+  "description": "Real-time bilingual (AR/EN) code knowledge graph, impact radius, duplicate guard, and architecture map directly inside Antigravity IDE / VS Code.",
+  "version": "1.0.0",
+  "publisher": "codegraph-sentinel",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:codegraph.sidebarView",
+    "onCommand:codegraph.openMap",
+    "onCommand:codegraph.toggleMap",
+    "onCommand:codegraph.reindex"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codegraph-sentinel-bar",
+          "title": "CodeGraph Sentinel",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codegraph-sentinel-bar": [
+        {
+          "type": "webview",
+          "id": "codegraph.sidebarView",
+          "name": "Live CodeGraph"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "codegraph.openMap",
+        "title": "CodeGraph: Open / Focus Live Map",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "codegraph.toggleMap",
+        "title": "CodeGraph: Toggle Live Map Panel",
+        "icon": "$(layout-sidebar-right)"
+      },
+      {
+        "command": "codegraph.reindex",
+        "title": "CodeGraph: Re-index Workspace",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "codegraph.toggleMap",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}

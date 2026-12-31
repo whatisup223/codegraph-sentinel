@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build outputs (rebuilt via npm run build && npm run bundle)
+dist/
+dist-plugin/
+
+# Local runtime index & caches
+.codegraph/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.cg-backup
+
+# Editor & OS noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+__pycache__/
+*.pyc

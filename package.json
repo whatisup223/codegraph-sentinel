@@ -1,0 +1,28 @@
+{
+  "name": "codegraph-sentinel",
+  "version": "1.0.0",
+  "description": "Universal local-first code knowledge graph, duplicate/regression guard, and live visual map for Google Antigravity.",
+  "main": "dist/server.js",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "bundle": "node scripts/bundle-plugin.mjs",
+    "setup": "node scripts/setup-clients.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "acorn": "^8.19.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

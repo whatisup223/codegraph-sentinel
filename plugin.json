@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "codegraph-sentinel",
+  "version": "1.0.0",
+  "author": {
+    "name": "Muhammed al dessouki",
+    "url": "https://github.com/whatisup223"
+  },
+  "homepage": "https://github.com/whatisup223",
+  "description": "Local-first code knowledge graph, duplicate & regression guard, token-saving context slicer, and real-time multilingual visual map for Google Antigravity.",
+  "logo": "assets/logo.svg",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "Open the live CodeGraph map and index this workspace",
+    "Prepare a compact task card before editing code",
+    "Check impact radius and existing duplicates for a symbol"
+  ]
+}

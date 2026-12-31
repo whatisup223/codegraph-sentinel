@@ -1,0 +1,33 @@
+{
+  "codegraph-live-tracker": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": ".*(edit|write|replace|read|view|grep|search|find|codegraph|cg_).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/hook-runner.mjs pre"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*(edit|write|replace|read|view).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/hook-runner.mjs post"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/hook-runner.mjs stop"
+      }
+    ]
+  }
+}
