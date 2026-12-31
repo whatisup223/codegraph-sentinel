@@ -2663,12 +2663,16 @@
     }
     renderLiveTimeline();
 
-    // Smooth auto-follow camera when in Focus mode and a fresh live event arrives
+    // Smoothly walk the camera from the previous active node to the newly inspected node in Focus mode
     if (newestId && viewMode === "focus" && autoFollow && !draggingNode && !isPanning) {
-      const p = nodePos.get(newestId);
+      let p = nodePos.get(newestId);
+      if (!p && nodes.some((n) => n.id === newestId)) {
+        seedPositions(nodes);
+        p = nodePos.get(newestId);
+      }
       if (p) {
         const rect = canvas.parentElement.getBoundingClientRect();
-        const tz = Math.max(0.85, Math.min(1.45, zoom));
+        const tz = Math.max(0.92, Math.min(1.38, zoom));
         camTarget = {
           zoom: tz,
           offsetX: rect.width / 2 - p.x * tz,
@@ -3403,9 +3407,12 @@
       nodes = data.nodes;
       document.getElementById("mShown").textContent = nodes.length;
       seedPositions(nodes);
-      if (firstLoad || pendingAutoFit) {
+      // Only auto-fit when first opening or switching modes; in Focus mode let Auto-Follow walk node-to-node
+      if ((firstLoad || pendingAutoFit) && !(viewMode === "focus" && autoFollow && activityTrail.length > 0)) {
         pendingAutoFit = false;
         requestAnimationFrame(() => fitView());
+      } else if (pendingAutoFit) {
+        pendingAutoFit = false;
       }
       document.getElementById("emptyState").classList.toggle("show", nodes.length === 0);
     }

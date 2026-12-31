@@ -205,6 +205,11 @@ export class CodeGraphDB {
         }
         this.walkFiles(path.join(dir, entry.name), acc);
       } else if (entry.isFile()) {
+        const lower = entry.name.toLowerCase();
+        // Skip minified/bundled vendor artifacts so health & symbol reports stay noise-free
+        if (lower.endsWith(".min.js") || lower.endsWith(".min.mjs") || lower.endsWith(".bundle.js")) {
+          continue;
+        }
         const full = path.join(dir, entry.name);
         if (detectLanguage(full)) {
           acc.push(full);
