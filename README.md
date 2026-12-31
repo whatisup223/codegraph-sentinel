@@ -1,20 +1,22 @@
 <div align="center">
   <img src="assets/logo.svg" alt="CodeGraph Sentinel" width="72" height="72" />
   <h1>CodeGraph Sentinel</h1>
-  <p>Local-first static code knowledge graph, MCP tool server, lifecycle hook tracker, SQL query console, and real-time topology viewer.</p>
+  <p>Local-first static code knowledge graph, MCP tool server, lifecycle hook tracker, SQL query console, built-in AI explainer, and real-time topology viewer.</p>
   <p>
     <a href="README.md"><strong>English</strong></a> |
     <a href="README.ar.md">العربية</a> |
     <a href="docs/ARCHITECTURE.md">Architecture</a> |
     <a href="docs/TOOLS.md">MCP Reference</a> |
     <a href="docs/SETUP.md">Integration Guide</a> |
-    <a href="CONTRIBUTING.md">Contributing</a>
+    <a href="CHANGELOG.md">Changelog</a> |
+    <a href="SECURITY.md">Security</a>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/license-MIT-0f172a.svg" alt="MIT" />
+    <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-b91c1c.svg" alt="PolyForm Noncommercial 1.0.0" />
     <img src="https://img.shields.io/badge/node-%3E%3D22-0f172a.svg" alt="Node.js 22+" />
     <img src="https://img.shields.io/badge/storage-node%3Asqlite%20%2B%20FTS5-0f172a.svg" alt="SQLite FTS5" />
     <img src="https://img.shields.io/badge/transport-MCP%20stdio%20%7C%20HTTP%2FSSE-0f172a.svg" alt="MCP stdio and HTTP/SSE" />
+    <a href="https://paypal.me/MohamedE235?locale.x=en_US&country.x=EG"><img src="https://img.shields.io/badge/PayPal-Support-00457C?logo=paypal&logoColor=white" alt="PayPal Support" /></a>
   </p>
 </div>
 
@@ -25,6 +27,24 @@
 CodeGraph Sentinel indexes a repository into a persistent **SQLite + FTS5** graph database stored at `.codegraph/graph.sqlite` and exposes deterministic structural queries over the **Model Context Protocol (MCP)**. It replaces blind lexical search (`grep`) with precomputed symbol graphs, caller/callee resolution, transitive import closures, API/database contract links, structural duplicate hashing, git history inspection, and scoped syntax verification.
 
 All analysis runs locally with zero external network calls and zero native C++ build toolchains.
+
+## Visual Tour
+
+| Architecture Overview (`Architecture` mode) | Full Symbol Graph (`All Code` mode) |
+|---|---|
+| ![Architecture Map](assets/architecture-map.png) | ![All Code Graph](assets/all-code-graph.png) |
+
+| Git Diff Impact & Live Trail | Inspector Properties & Actions |
+|---|---|
+| ![Git Changes Impact](assets/git-changes-impact.png) | ![Inspector Properties](assets/inspector-properties.png) |
+
+| Inspector Relations (`Callers` / `Impact Radius`) | Built-in AI Chat (Markdown & Skeleton Loader) |
+|---|---|
+| ![Inspector Relations](assets/inspector-relations.png) | ![AI Chat Explain](assets/ai-chat-explain.png) |
+
+| Read-Only SQL Query Console | Symbol Explorer |
+|---|---|
+| ![Query Console](assets/query-console.png) | ![Symbol Explorer](assets/symbol-explorer.png) |
 
 ## Technical Capabilities
 
@@ -53,6 +73,8 @@ All analysis runs locally with zero external network calls and zero native C++ b
 
 ## Installation and Build
 
+Pre-built release artifacts (`.zip`, `.vsix`, `.tar.gz`) are available on **[GitHub Releases](https://github.com/whatisup223/codegraph-sentinel/releases)**. To build from source:
+
 ```bash
 git clone https://github.com/whatisup223/codegraph-sentinel.git
 cd codegraph-sentinel
@@ -63,64 +85,35 @@ npm run bundle
 npm test
 ```
 
-Build outputs:
-- `dist/` — compiled TypeScript output used by local development and `vscode-extension/`
-- `dist-plugin/` — self-contained plugin bundle (single-file ESM server, CLI viewer, hook runner, PHP/Python tokenizers, skill, UI, and manifest; zero `node_modules` required at runtime)
-
 ## Editor and Agent Integration
 
-### Automated MCP Registration
-
-Registers `dist-plugin/dist/server.js` into detected client configs after creating a `.cg-backup` copy of each modified file:
+Register the bundled MCP server across detected editors/agents in one command (creates a `.cg-backup` before modifying any file):
 
 ```bash
 npm run setup
 ```
 
-Pass `--all` to create config directories for clients that are not yet present:
+Pass `--all` to also initialize configs for editors not yet installed: `node scripts/setup-clients.mjs --all`.
 
-```bash
-node scripts/setup-clients.mjs --all
-```
-
-| Client | Target Config | Schema Key |
+| Client | Target Config | Format / Key |
 |---|---|---|
-| Kilo Code | `~/.config/kilo/kilo.jsonc` | `mcp.codegraph` |
-| OpenCode | `~/.config/opencode/opencode.json` | `mcp.codegraph` |
-| Claude Code | `~/.claude.json` | `mcpServers.codegraph` |
-| Cursor | `~/.cursor/mcp.json` | `mcpServers.codegraph` |
-| Windsurf | `~/.codeium/windsurf/mcp_config.json` | `mcpServers.codegraph` |
+| **Google Antigravity** | `agy plugin install ./dist-plugin` | Native plugin + embedded IDE `.vsix` |
+| **OpenAI Codex** | `~/.codex/config.toml` | TOML `[mcp_servers.codegraph]` |
+| **Kilo Code** | `~/.config/kilo/kilo.jsonc` | `mcp.codegraph` |
+| **OpenCode** | `~/.config/opencode/opencode.json` | `mcp.codegraph` |
+| **Claude Code** | `~/.claude.json` | `mcpServers.codegraph` |
+| **Gemini CLI** | `~/.gemini/settings.json` | `mcpServers.codegraph` |
+| **Cursor** | `~/.cursor/mcp.json` | `mcpServers.codegraph` + `.vsix` |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | `mcpServers.codegraph` + `.vsix` |
+| **VS Code** | `User/mcp.json` | `servers.codegraph` + `.vsix` |
+| **Zed** | `Zed/settings.json` | `context_servers.codegraph` |
+| **Cline / Roo Code** | `cline_mcp_settings.json` | `mcpServers.codegraph` |
 
-### Google Antigravity Plugin
-
-```bash
-agy plugin validate --strict ./dist-plugin
-agy plugin install ./dist-plugin
-```
-
-Full per-editor setup and embedded IDE extension instructions are documented in [docs/SETUP.md](docs/SETUP.md).
-
-### Standalone Live Viewer
-
-```bash
-node dist-plugin/dist/cli.js /path/to/repository [--port 4177] [--no-open]
-```
-
-Serves the web UI on `http://127.0.0.1:4177` and streams file-watcher (`fs.watch`) and SQLite WAL change events over Server-Sent Events (`/api/events`).
-
-## Command Reference
-
-| Script | Command | Purpose |
-|---|---|---|
-| `npm run typecheck` | `tsc --noEmit` | Strict TypeScript type checking |
-| `npm run build` | `tsc` | Compile `src/` to `dist/` |
-| `npm run bundle` | `node scripts/bundle-plugin.mjs` | Build self-contained `dist-plugin/` bundle |
-| `npm test` | `node tests/run-tests.mjs` | Run integration assertions (PHP, JS-in-PHP, TS, Python, SQL READ/WRITE, cycle detection, syntax gate) |
-| `npm run setup` | `node scripts/setup-clients.mjs` | Register MCP server across supported clients |
+Full per-editor setup and HTTP API reference: [docs/SETUP.md](docs/SETUP.md).
 
 ## MCP Tool Surface
 
-See [docs/TOOLS.md](docs/TOOLS.md) for full parameter schemas and return structures.
+Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 
 | Tool | Role |
 |---|---|
@@ -141,9 +134,16 @@ See [docs/TOOLS.md](docs/TOOLS.md) for full parameter schemas and return structu
 
 Static analysis cannot observe values assembled purely at runtime. Dynamic invocations (`$fn()`, `call_user_func`, `window[action]()`, concatenated SQL strings) are recorded in `dynamic_refs` and surfaced in the inspector rather than silently dropped. In `src/indexer/parser.ts`, languages without a dedicated AST pipeline (Go, Rust, Java, Kotlin, C#, C/C++, Ruby, Swift, Dart, and `.tsx`/`.jsx`) rely on structural pattern parsing and do not yet resolve local receiver types.
 
-## Author and License
+## License & Commercial Use
+
+Licensed under the **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE)).
+
+- **Free** for personal projects, learning, academic/research use, and noncommercial open-source work.
+- **Commercial use is not permitted** without a separate commercial license from the author.
+
+## Support & Author
 
 - **Author:** Muhammed al dessouki
 - **GitHub:** https://github.com/whatisup223
-- **WhatsApp:** +201022035190
-- **License:** MIT — see [LICENSE](LICENSE)
+- **WhatsApp (Commercial Licensing / Inquiries):** +201022035190
+- **Sponsor / Support:** [PayPal](https://paypal.me/MohamedE235?locale.x=en_US&country.x=EG)

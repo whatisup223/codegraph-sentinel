@@ -1,6 +1,6 @@
 {
   "name": "codegraph-sentinel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Universal local-first code knowledge graph, duplicate/regression guard, and live visual map for Google Antigravity.",
   "main": "dist/server.js",
   "scripts": {
@@ -12,8 +12,8 @@
     "setup": "node scripts/setup-clients.mjs"
   },
   "keywords": [],
-  "author": "",
-  "license": "MIT",
+  "author": "Muhammed al dessouki",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

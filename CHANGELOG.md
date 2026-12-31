@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.1] - 2026-12-31
+
+### Changed
+- Switched license to **PolyForm Noncommercial License 1.0.0** (free for personal/noncommercial/research use; commercial licensing via author).
+- Added universal MCP setup support for **OpenAI Codex** (`~/.codex/config.toml`), **Gemini CLI**, **VS Code**, **Zed**, and **Cline / Roo Code** alongside Antigravity, Kilo Code, OpenCode, Claude Code, Cursor, and Windsurf.
+- Added visual showcase screenshots (`assets/*.png`) to `README.md` and `README.ar.md`.
+- Added PayPal funding configuration (`.github/FUNDING.yml`) and portable release archive (`.tar.gz`).
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

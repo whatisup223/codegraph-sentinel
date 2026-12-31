@@ -1,20 +1,22 @@
 <div align="center" dir="rtl">
   <img src="assets/logo.svg" alt="CodeGraph Sentinel" width="72" height="72" />
   <h1>CodeGraph Sentinel</h1>
-  <p>محرك فهرسة هيكلية محلي (Local-first)، وخادم أدوات MCP، ومتعقب أحداث دورة الحياة، ووحدة استعلامات SQL، وعارض علاقات تفاعلي فوري لوكلاء البرمجة.</p>
+  <p>محرك فهرسة هيكلية محلي (Local-first)، وخادم أدوات MCP، ومتعقب أحداث دورة الحياة، ووحدة استعلامات SQL، وشات ذكاء اصطناعي مدمج، وعارض علاقات تفاعلي فوري لوكلاء البرمجة.</p>
   <p>
     <a href="README.md">English</a> |
     <a href="README.ar.md"><strong>العربية</strong></a> |
     <a href="docs/ARCHITECTURE.md">المعمارية</a> |
     <a href="docs/TOOLS.md">مرجع أدوات MCP</a> |
     <a href="docs/SETUP.md">دليل التكامل</a> |
-    <a href="CONTRIBUTING.md">المساهمة</a>
+    <a href="CHANGELOG.md">سجل التغييرات</a> |
+    <a href="SECURITY.md">الأمان</a>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/license-MIT-0f172a.svg" alt="MIT" />
+    <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-b91c1c.svg" alt="PolyForm Noncommercial 1.0.0" />
     <img src="https://img.shields.io/badge/node-%3E%3D22-0f172a.svg" alt="Node.js 22+" />
     <img src="https://img.shields.io/badge/storage-node%3Asqlite%20%2B%20FTS5-0f172a.svg" alt="SQLite FTS5" />
     <img src="https://img.shields.io/badge/transport-MCP%20stdio%20%7C%20HTTP%2FSSE-0f172a.svg" alt="MCP stdio and HTTP/SSE" />
+    <a href="https://paypal.me/MohamedE235?locale.x=en_US&country.x=EG"><img src="https://img.shields.io/badge/PayPal-Support-00457C?logo=paypal&logoColor=white" alt="PayPal Support" /></a>
   </p>
 </div>
 
@@ -27,6 +29,24 @@
 تقوم **CodeGraph Sentinel** بفهرسة المستودع البرمجي داخل قاعدة بيانات **SQLite + FTS5** محلية في المسار `.codegraph/graph.sqlite` وتوفير استعلامات هيكلية حتمية عبر بروتوكول **MCP (Model Context Protocol)**. تهدف الأداة إلى استبدال البحث النصي الأعمى (`grep`) برسم بياني محسوب مسبقاً للرموز، وعلاقات الاستدعاء (`callers`/`callees`)، وإغلاق الاعتماديات الانتقالي (`transitive imports`)، وربط عقود الـ API وقواعد البيانات، وكشف التكرار الهيكلي، وتاريخ الإصلاحات في Git، وبوابة تحقق صياغة محدودة النطاق.
 
 يعمل النظام بالكامل محلياً بدون أي اتصال خارجي إلزامي وبدون تجميع إضافات C++ أصلية.
+
+## جولة مرئية داخل الأداة
+
+| النظرة المعمارية (`Architecture`) | شبكة الكود الكاملة (`All Code`) |
+|---|---|
+| ![Architecture Map](assets/architecture-map.png) | ![All Code Graph](assets/all-code-graph.png) |
+
+| رصد تغييرات Git ونطاق التأثير | فاحص الخصائص والأوامر المباشرة |
+|---|---|
+| ![Git Changes Impact](assets/git-changes-impact.png) | ![Inspector Properties](assets/inspector-properties.png) |
+
+| تبويب العلاقات (`Callers` / `Impact Radius`) | شات AI المدمج مع التنسيق وSkeleton |
+|---|---|
+| ![Inspector Relations](assets/inspector-relations.png) | ![AI Chat Explain](assets/ai-chat-explain.png) |
+
+| وحدة استعلامات SQL للقراءة فقط | مستكشف الرموز (`Explorer`) |
+|---|---|
+| ![Query Console](assets/query-console.png) | ![Symbol Explorer](assets/symbol-explorer.png) |
 
 ## القدرات الهندسية
 
@@ -55,6 +75,8 @@
 
 ## التثبيت والبناء
 
+تتوفر الحزم الجاهزة للتحميل (`.zip` و`.vsix` و`.tar.gz`) في صفحة **[GitHub Releases](https://github.com/whatisup223/codegraph-sentinel/releases)**. وللبناء من المصدر:
+
 ```bash
 git clone https://github.com/whatisup223/codegraph-sentinel.git
 cd codegraph-sentinel
@@ -65,64 +87,35 @@ npm run bundle
 npm test
 ```
 
-مخرجات البناء:
-- `dist/` — مخرجات TypeScript المترجمة للتشغيل المحلي وإضافة `vscode-extension/`
-- `dist-plugin/` — حزمة إضافة مستقلة (ملف خادم ESM واحد، مشاهد CLI، منفّذ الـ Hooks، محللات PHP/Python، المهارة، الواجهة، والـ Manifest؛ بدون الحاجة إلى `node_modules` وقت التشغيل)
-
 ## التكامل مع المحررات والوكلاء
 
-### التسجيل التلقائي عبر MCP
-
-يقوم السكربت بتسجيل `dist-plugin/dist/server.js` في إعدادات العملاء المكتشفين بعد أخذ نسخة احتياطية `.cg-backup`:
+تسجيل خادم MCP تلقائياً في العملاء المكتشفين بأمر واحد (مع أخذ نسخة احتياطية `.cg-backup` قبل أي تعديل):
 
 ```bash
 npm run setup
 ```
 
-لإنشاء مجلدات الإعداد للعملاء غير المثبّتين أيضاً:
+لإنشاء ملفات الإعداد للعملاء غير المثبّتين أيضاً: `node scripts/setup-clients.mjs --all`.
 
-```bash
-node scripts/setup-clients.mjs --all
-```
-
-| العميل | مسار الإعداد | المفتاح |
+| العميل | مسار الإعداد | الصيغة / المفتاح |
 |---|---|---|
-| Kilo Code | `~/.config/kilo/kilo.jsonc` | `mcp.codegraph` |
-| OpenCode | `~/.config/opencode/opencode.json` | `mcp.codegraph` |
-| Claude Code | `~/.claude.json` | `mcpServers.codegraph` |
-| Cursor | `~/.cursor/mcp.json` | `mcpServers.codegraph` |
-| Windsurf | `~/.codeium/windsurf/mcp_config.json` | `mcpServers.codegraph` |
+| **Google Antigravity** | `agy plugin install ./dist-plugin` | إضافة أصلية + امتداد `.vsix` |
+| **OpenAI Codex** | `~/.codex/config.toml` | TOML `[mcp_servers.codegraph]` |
+| **Kilo Code** | `~/.config/kilo/kilo.jsonc` | `mcp.codegraph` |
+| **OpenCode** | `~/.config/opencode/opencode.json` | `mcp.codegraph` |
+| **Claude Code** | `~/.claude.json` | `mcpServers.codegraph` |
+| **Gemini CLI** | `~/.gemini/settings.json` | `mcpServers.codegraph` |
+| **Cursor** | `~/.cursor/mcp.json` | `mcpServers.codegraph` + `.vsix` |
+| **Windsurf** | `~/.codeium/windsurf/mcp_config.json` | `mcpServers.codegraph` + `.vsix` |
+| **VS Code** | `User/mcp.json` | `servers.codegraph` + `.vsix` |
+| **Zed** | `Zed/settings.json` | `context_servers.codegraph` |
+| **Cline / Roo Code** | `cline_mcp_settings.json` | `mcpServers.codegraph` |
 
-### إضافة Google Antigravity
-
-```bash
-agy plugin validate --strict ./dist-plugin
-agy plugin install ./dist-plugin
-```
-
-لتفاصيل التكامل اليدوي وإضافة الشريط الجانبي داخل المحرر راجع [docs/SETUP.md](docs/SETUP.md).
-
-### تشغيل العارض المستقل
-
-```bash
-node dist-plugin/dist/cli.js /path/to/repository [--port 4177] [--no-open]
-```
-
-يعمل على `http://127.0.0.1:4177` ويبث تغييرات الملفات (`fs.watch`) وتحديثات SQLite WAL عبر SSE (`/api/events`).
-
-## الأوامر المتاحة
-
-| الأمر | التنفيذ | الوظيفة |
-|---|---|---|
-| `npm run typecheck` | `tsc --noEmit` | فحص صارم للأنواع |
-| `npm run build` | `tsc` | ترجمة `src/` إلى `dist/` |
-| `npm run bundle` | `node scripts/bundle-plugin.mjs` | بناء الحزمة المستقلة `dist-plugin/` |
-| `npm test` | `node tests/run-tests.mjs` | تشغيل اختبارات التكامل (PHP، JS داخل PHP، TS، Python، تصنيف SQL، كشف الدورات، بوابة الصيغة) |
-| `npm run setup` | `node scripts/setup-clients.mjs` | تسجيل خادم MCP في العملاء المدعومين |
+لتفاصيل التكامل اليدوي ومرجع HTTP API راجع [docs/SETUP.md](docs/SETUP.md).
 
 ## واجهة أدوات MCP
 
-راجع [docs/TOOLS.md](docs/TOOLS.md) لتفاصيل المعاملات وبنية الاستجابة.
+المرجع الكامل: [docs/TOOLS.md](docs/TOOLS.md).
 
 | الأداة | الدور |
 |---|---|
@@ -143,11 +136,18 @@ node dist-plugin/dist/cli.js /path/to/repository [--port 4177] [--no-open]
 
 لا يستطيع التحليل الساكن رصد القيم التي تُبنى حصراً وقت التشغيل. يتم تسجيل الاستدعاءات الديناميكية (`$fn()`، `call_user_func`، `window[action]()`، ونصوص SQL المركّبة) داخل `dynamic_refs` وعرضها في الفاحص بدلاً من تجاهلها بصمت. في `src/indexer/parser.ts`، تعتمد اللغات التي لا تمتلك محلل AST مستقل حالياً (Go، Rust، Java، Kotlin، C#، C/C++، Ruby، Swift، Dart، و`.tsx`/`.jsx`) على تحليل هيكلي لا يحل أنواع المستقبلات المحلية بعد.
 
-## المطور والترخيص
+## الترخيص والاستخدام التجاري
+
+مرخّص بموجب **PolyForm Noncommercial License 1.0.0** ([LICENSE](LICENSE)).
+
+- **مجاني** للاستخدام الشخصي، والتعلّم، والأبحاث الأكاديمية، والمشاريع غير الربحية.
+- **يُمنع الاستخدام التجاري** بدون الحصول على ترخيص تجاري منفصل من المؤلف.
+
+## الدعم والمطور
 
 - **المطور:** Muhammed al dessouki
 - **GitHub:** https://github.com/whatisup223
-- **WhatsApp:** <span dir="ltr">+201022035190</span>
-- **الترخيص:** MIT — راجع ملف [LICENSE](LICENSE)
+- **WhatsApp (للتراخيص التجارية والاستفسارات):** <span dir="ltr">+201022035190</span>
+- **الدعم المادي:** [PayPal](https://paypal.me/MohamedE235?locale.x=en_US&country.x=EG)
 
 </div>

@@ -1,56 +1,74 @@
 # Integration & Setup Guide
 
-## 1. Build Artifacts
+## 1. Release Downloads vs. Building from Source
 
-CodeGraph Sentinel produces two build targets:
+Pre-built release artifacts are published on [GitHub Releases](https://github.com/whatisup223/codegraph-sentinel/releases):
+- `codegraph-sentinel-plugin-v*.zip` — self-contained Antigravity plugin & standalone MCP server (`dist-plugin/`)
+- `codegraph-sentinel-vscode-v*.vsix` — IDE extension for Antigravity IDE, VS Code, Cursor, and Windsurf
+- `codegraph-sentinel-portable-v*.tar.gz` — portable bundle with `scripts/setup-clients.mjs`
+
+Or build directly from source:
 
 ```bash
 npm install
 npm run typecheck
-npm run build     # emits dist/ (used by local dev and vscode-extension/)
-npm run bundle    # emits dist-plugin/ (self-contained runtime bundle)
-npm test          # runs end-to-end integration assertions
+npm run build     # emits dist/
+npm run bundle    # emits dist-plugin/ (zero runtime node_modules)
+npm test          # runs end-to-end assertions
 ```
 
-## 2. Automated MCP Registration
+## 2. Automated MCP Registration (One Command)
 
-Run the setup script to register `dist-plugin/dist/server.js` into all detected MCP clients. Existing files are backed up to `<file>.cg-backup` before modification.
+Registers `dist-plugin/dist/server.js` across detected clients and writes a `.cg-backup` before modifying any existing file:
 
 ```bash
 npm run setup
 ```
 
-To also initialize config directories for clients not currently detected on disk:
+Pass `--all` to also initialize config files for clients not currently present on disk:
 
 ```bash
 node scripts/setup-clients.mjs --all
 ```
 
-## 3. Manual Configuration by Client
+## 3. Per-Client Configuration
 
-Replace `<REPO_ROOT>` with the absolute path to the repository.
+Replace `<REPO_ROOT>` with the absolute path to your `codegraph-sentinel` directory.
 
-### Google Antigravity (Plugin)
+### Google Antigravity (Plugin / App / CLI / IDE)
 
 ```bash
 agy plugin validate --strict ./dist-plugin
 agy plugin install ./dist-plugin
 ```
 
-Components bundled inside `dist-plugin/`:
-- `plugin.json` — manifest
-- `mcp_config.json` — local stdio MCP server (`cg`)
-- `hooks.json` + `scripts/hook-runner.mjs` — `PreToolUse`, `PostToolUse`, `Stop` handlers
-- `skills/codegraph-workflow/SKILL.md` — structured agent protocol
-- `ui/live-map.html` — MCP App HTML resource
+Bundled components in `dist-plugin/`: `plugin.json`, `mcp_config.json`, `hooks.json`, `scripts/hook-runner.mjs`, `skills/codegraph-workflow/SKILL.md`, `ui/live-map.html`.
 
-### Antigravity IDE / VS Code (Embedded Extension)
+### Antigravity IDE / VS Code / Cursor / Windsurf (Embedded Sidebar Extension)
 
-Copy `vscode-extension/` to:
+Install `codegraph-sentinel-vscode-v*.vsix` via **Extensions → Install from VSIX...** (or `code --install-extension ...`), or copy `vscode-extension/` to:
 - Antigravity IDE: `~/.antigravity-ide/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
 - VS Code: `~/.vscode/extensions/codegraph-sentinel.codegraph-sentinel-1.0.0`
 
-Execute `Developer: Reload Window`. The extension locates the compiled engine automatically across `codegraphSentinel.corePath`, `<ext>/core`, `~/.gemini/config/plugins/codegraph-sentinel`, `~/Desktop/codegraph-sentinel`, and `~/codegraph-sentinel`.
+Then run `Developer: Reload Window`. Optionally set `codegraphSentinel.corePath` if the repository lives in a custom path.
+
+### OpenAI Codex (CLI / IDE Extension / ChatGPT Desktop)
+
+Config path: `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`):
+
+```toml
+[mcp_servers.codegraph]
+command = "node"
+args = ["<REPO_ROOT>/dist-plugin/dist/server.js"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+```
+
+Or via CLI:
+
+```bash
+codex mcp add codegraph -- node <REPO_ROOT>/dist-plugin/dist/server.js
+```
 
 ### Kilo Code & OpenCode
 
@@ -69,11 +87,13 @@ Execute `Developer: Reload Window`. The extension locates the compiled engine au
 }
 ```
 
-### Claude Code, Cursor, Windsurf
+### Claude Code, Gemini CLI, Cursor, Windsurf, Cline / Roo Code
 
-- Claude Code: `~/.claude.json`
+- Claude Code: `~/.claude.json` (or `claude mcp add codegraph -- node <REPO_ROOT>/dist-plugin/dist/server.js`)
+- Gemini CLI: `~/.gemini/settings.json`
 - Cursor: `~/.cursor/mcp.json`
 - Windsurf: `~/.codeium/windsurf/mcp_config.json`
+- Cline / Roo Code: `cline_mcp_settings.json`
 
 ```json
 {
@@ -81,6 +101,35 @@ Execute `Developer: Reload Window`. The extension locates the compiled engine au
     "codegraph": {
       "command": "node",
       "args": ["<REPO_ROOT>/dist-plugin/dist/server.js"]
+    }
+  }
+}
+```
+
+### VS Code Native MCP (`User/mcp.json`)
+
+```json
+{
+  "servers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["<REPO_ROOT>/dist-plugin/dist/server.js"]
+    }
+  }
+}
+```
+
+### Zed Editor (`settings.json`)
+
+```json
+{
+  "context_servers": {
+    "codegraph": {
+      "command": {
+        "path": "node",
+        "args": ["<REPO_ROOT>/dist-plugin/dist/server.js"]
+      }
     }
   }
 }
@@ -96,12 +145,8 @@ Execute `Developer: Reload Window`. The extension locates the compiled engine au
 ## 5. Standalone HTTP/SSE Viewer
 
 ```bash
-node dist-plugin/dist/cli.js /path/to/repository --port 4177
+node dist-plugin/dist/cli.js /path/to/repository [--port 4177] [--no-open]
 ```
-
-Flags:
-- `--port <number>` — starting port (increments up to `+15` if already in use; default `4177`)
-- `--no-open` — do not launch the system browser automatically
 
 ### HTTP API Endpoints
 

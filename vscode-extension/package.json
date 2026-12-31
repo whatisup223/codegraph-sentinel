@@ -2,7 +2,7 @@
   "name": "codegraph-sentinel",
   "displayName": "CodeGraph Sentinel",
   "description": "Real-time bilingual (AR/EN) code knowledge graph, impact radius, duplicate guard, and architecture map directly inside Antigravity IDE / VS Code.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "codegraph-sentinel",
   "engines": {
     "vscode": "^1.85.0"

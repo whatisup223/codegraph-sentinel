@@ -25,4 +25,4 @@ npm test
 - Keep the project **local-first** with zero mandatory cloud services.
 - Avoid native C++ addons so Windows/macOS/Linux installs stay fast and reliable.
 - Maintain clean bilingual documentation (`README.md` and `README.ar.md`) for major feature changes.
-- Preserve existing copyright notices and MIT license terms.
+- Preserve existing copyright notices and `PolyForm-Noncommercial-1.0.0` license terms.

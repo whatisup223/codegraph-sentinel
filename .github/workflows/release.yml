@@ -36,11 +36,17 @@ jobs:
           npm run bundle
           npm test
 
-      - name: Package universal plugin & MCP bundle (.zip)
+      - name: Package universal plugin & portable MCP bundles
         run: |
           TAG="${GITHUB_REF_NAME}"
           mkdir -p release-artifacts
           (cd dist-plugin && zip -r "../release-artifacts/codegraph-sentinel-plugin-${TAG}.zip" .)
+          mkdir -p portable-stage/dist-plugin portable-stage/scripts
+          cp -r dist-plugin/* portable-stage/dist-plugin/
+          cp scripts/setup-clients.mjs portable-stage/scripts/
+          cp LICENSE README.md README.ar.md portable-stage/
+          tar -czf "release-artifacts/codegraph-sentinel-portable-${TAG}.tar.gz" -C portable-stage .
+          rm -rf portable-stage
 
       - name: Package VS Code / Antigravity IDE extension (.vsix)
         run: |
